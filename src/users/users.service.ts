@@ -1,19 +1,23 @@
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+
 import { CreateUserDto } from './dto/create-user.dto';
+import { User, UserDocument } from './schemas/user.schema';
 
 @Injectable()
 export class UsersService {
-  private readonly users: string[] = ['Alice', 'Bob', 'Charlie'];
+  constructor(
+    @InjectModel(User.name)
+    private userModel: Model<UserDocument>,
+  ) {}
 
-  getUsers() {
-    return { users: this.users };
+  async getUsers() {
+    return this.userModel.find();
   }
 
-  create(dto: CreateUserDto) {
-    this.users.push(dto.name);
-
-    return {
-      message: `User ${dto.name} added successfully!`,
-    };
+  async create(dto: CreateUserDto) {
+    const user = new this.userModel(dto);
+    return user.save();
   }
 }
