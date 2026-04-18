@@ -18,6 +18,9 @@ export class UsersService {
 
   async create(dto: CreateUserDto) {
     const user = new this.userModel(dto);
-    return user.save();
+    return {
+      message: `User with ${user.name} created successfully`,
+      user: await user.save(),
+    };
   }
 }
